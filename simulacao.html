@@ -116,7 +116,7 @@ let lastPing=0;setInterval(()=>{$('#conn').textContent=Date.now()-lastPing<5000?
 
 let S;
 function init(){
- S={i:0,delay:0,damage:0,stale:false,missing:false,transp:false,src:true,auto:true,pending:false,hist:[],human:null,ticket:null,told:null,notices:[],sched:null,fb:0,thread:[],log:[],busy:Promise.resolve(),alerts:[]};
+ usedClose={};S={i:0,delay:0,damage:0,stale:false,missing:false,transp:false,src:true,auto:true,pending:false,hist:[],human:null,ticket:null,told:null,notices:[],sched:null,fb:0,thread:[],log:[],busy:Promise.resolve(),alerts:[]};
  $('#chat').innerHTML='';$('#waStatus').textContent='Lívia · assistente virtual';
  dayChip(STAGES[0].d);sysNote('Contrato assinado e 1ª mensalidade confirmada');
  logA('Locavia','status "Contrato assinado" registrado');
@@ -148,6 +148,20 @@ function autoNext(){
  if(!S.auto||S.pending||S.ticket||S.transp||S.i>=6)return;
  S.pending=true;
  S.busy=S.busy.then(()=>wait(1800)).then(()=>{S.pending=false;if(!S.auto||S.ticket||S.i>=6)return;const n=Math.round((stDate(S.i+1)-stDate(S.i))/864e5);sysNote(n<=1?'⏩ No dia seguinte':'⏩ '+n+' dias depois');advance()});
+}
+// Despedidas variadas: nunca repete a última e usa o momento do pedido
+let usedClose={};
+function closing(){
+ const n=CLIENT.nome,nx=STAGES[S.i].next,et=STAGES[S.i].nome,c=CLIENT.carro;
+ let pool;
+ if(S.i>=7)pool=[`Eu que agradeço, ${n}! Aproveite muito o seu ${c}. Qualquer coisa, estou por aqui. 🚗`,`Por nada! Boa estrada, e conte comigo sempre que precisar.`,`Imagina, ${n}! Foi um prazer acompanhar você até aqui. 😊`];
+ else if(S.i===6&&!S.sched)pool=[`Imagina, ${n}! Quando quiser, é só me dizer o melhor dia para a retirada.`,`Por nada! Seu ${c} já está te esperando. É só escolher o dia. 😊`,`Combinado! Fico no aguardo para agendarmos a retirada.`];
+ else if(S.i===6)pool=[`Por nada, ${n}! Te espero no dia da retirada. 🚗`,`Imagina! Qualquer imprevisto, é só me chamar para remarcar.`,`Combinado! Até o dia da retirada.`];
+ else pool=[`Imagina, ${n}! Fico de olho no seu pedido e te chamo na próxima etapa. 😊`,`Por nada! Agora é com a gente: assim que ${nx}, te aviso por aqui.`,`Disponha, ${n}! Qualquer dúvida no caminho, é só me chamar.`,`Eu que agradeço! Seu ${c} está em boas mãos. Te atualizo a cada novidade. 🚗`,`Combinado! Hoje seu pedido está em <b>${et}</b>. Te mando mensagem assim que andar.`,`Que bom que ajudou, ${n}! Sigo acompanhando e te aviso aqui.`];
+ const key=pool[0];usedClose[key]=usedClose[key]||[];
+ if(usedClose[key].length>=pool.length)usedClose[key]=[];
+ const free=pool.map((_,i)=>i).filter(i=>!usedClose[key].includes(i));
+ const k=free[Math.floor(Math.random()*free.length)];usedClose[key].push(k);return pool[k];
 }
 function note(t){S.notices.push(fmt(stDate(S.i)||new Date())+' · '+t);publish()}
 function logA(sys,t){S.log.unshift({t:time(),sys,msg:t});S.log=S.log.slice(0,80)}
@@ -238,7 +252,7 @@ function ruleRespond(text){
  if(k!==null)S.fb=0;
  switch(k){
  case 'hi':say(`Oi, ${CLIENT.nome}! Como posso te ajudar?`,{fast:true,q:[{l:'Onde está meu carro?'},{l:'Quando chega?'},{l:'Onde vou retirar?'}]});break;
- case 'thanks':say(S.i>=7?'Eu que agradeço! Qualquer coisa, estou por aqui. 😊':(S.i===6&&!S.sched)?'Imagina! Quando quiser, é só me dizer o melhor dia para a retirada. 😊':'Imagina! Te aviso assim que tiver novidade no pedido. 😊',{fast:true});autoNext();break;
+ case 'thanks':say(closing(),{fast:true});autoNext();break;
  case 'channel':say(`Isso! Qualquer dúvida sobre o seu pedido, até o carro chegar nas suas mãos, é aqui comigo. Se precisar de alguém do time, eu mesma te passo, com todo o histórico. 😊`,{fast:true,q:DONE});break;
  case 'status':statusReply();break;
  case 'home':say(`Hoje a entrega é feita na loja: <b>${CLIENT.praca}</b>. Se você precisar de outra forma de entrega, posso te passar para o time avaliar.`,{src:'Salesforce (contrato)',q:[{l:'Era só isso, obrigado'},{l:'Quero falar com alguém'}]});break;
@@ -265,7 +279,7 @@ function ruleRespond(text){
  case 'human':escalate('Pediu atendimento humano','Claro! Vou te passar para uma pessoa do nosso time. Ela já recebe todo o seu histórico, você não precisa repetir nada.');break;
  default:
   if(!/\?/.test(text)&&norm(text).split(/\s+/).length<=8&&!/(como|qual|quando|onde|quanto|porque|por que|pode|posso|consigo|tem como)/.test(norm(text))){
-   say(`Combinado, ${CLIENT.nome}! Seu pedido segue em <b>${STAGES[S.i].nome}</b>, e eu te aviso aqui assim que tiver novidade. 😊`,{fast:true});autoNext();break}
+   say(closing(),{fast:true});autoNext();break}
   S.fb++;
   if(S.fb>=2){S.fb=0;escalate('Dúvida fora do que o agente sabe responder: "'+text.slice(0,80)+'"',`Quero ter certeza de que você vai ter a resposta certa, ${CLIENT.nome}. Vou te passar para uma pessoa do time, que já recebe o seu histórico e esta pergunta.`)}
   else say(`Sobre isso eu não tenho uma informação confirmada para o seu pedido, e não quero te responder errado. O que eu sei agora: seu ${CLIENT.carro} está em <b>${STAGES[S.i].nome}</b>.<br>Posso te ajudar com uma destas, ou te passar para uma pessoa do time:`,{q:[{l:'Onde está meu carro?'},{l:'Quando chega?'},{l:'Onde vou retirar?'},{l:'Quero falar com alguém'}]});
