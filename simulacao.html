@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulação WhatsApp · One Gear</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#212A3C;--blue:#2884FF;--ink:#4E4B59;--wa-head:#008069;--wa-bg:#EFEAE2;--wa-me:#D9FDD3}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Montserrat,system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#212A3C 0,#212A3C 220px,#F4F7FB 220px);font-size:13px;line-height:1.45;display:flex;flex-direction:column;align-items:center}
+button{font-family:inherit;cursor:pointer}
+.top{width:100%;max-width:1100px;color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top .wm{font-weight:800;font-size:16px;letter-spacing:-.01em}.top .wm span{color:var(--blue)}
+.top .t{font-weight:600;font-size:12.5px;opacity:.85}
+.top a{margin-left:auto;color:#fff;text-decoration:none;font-size:11.5px;font-weight:700;border:1px solid rgba(255,255,255,.3);padding:5px 12px;border-radius:20px}
+.top a:hover{background:rgba(255,255,255,.1)}
+.conn{font-size:10.5px;font-weight:600;opacity:.75}
+.phone{background:#111;border-radius:36px;padding:10px;box-shadow:0 22px 50px rgba(33,42,60,.35);width:400px;max-width:calc(100vw - 32px);margin:4px 16px 16px}
+.screen{border-radius:28px;overflow:hidden;background:var(--wa-bg);display:flex;flex-direction:column;height:min(780px,calc(100vh - 90px));min-height:540px}
+.wah{background:var(--wa-head);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 14px 10px}
+.av{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
+.av span{color:var(--blue)}
+.wah b{display:block;font-size:14px}.wah small{font-size:11px;opacity:.85}
+.chat{flex:1;overflow-y:auto;padding:10px 10px 6px;display:flex;flex-direction:column;gap:5px;background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:14px 14px}
+.day{align-self:center;background:#fff;color:#54656f;font-size:11px;font-weight:600;padding:3px 10px;border-radius:8px;margin:6px 0;box-shadow:0 1px .5px rgba(0,0,0,.1)}
+.sys{align-self:center;background:#FFF5C4;color:#54656f;font-size:11px;padding:4px 10px;border-radius:8px;margin:4px 0;text-align:center;max-width:90%}
+.m{max-width:84%;padding:6px 8px 4px;border-radius:8px;font-size:13px;line-height:1.38;box-shadow:0 1px .5px rgba(0,0,0,.13);word-wrap:break-word}
+.m.in{align-self:flex-start;background:#fff;border-top-left-radius:2px}
+.m.out{align-self:flex-end;background:var(--wa-me);border-top-right-radius:2px}
+.m.hum{border-left:3px solid var(--blue)}
+.m .who{display:block;font-size:11.5px;font-weight:700;color:var(--blue);margin-bottom:1px}
+.m .meta{display:block;text-align:right;font-size:10px;color:#667781;margin-top:2px}
+.m .srcs{display:block;margin-top:5px;padding-top:4px;border-top:1px dashed #d8dde3;font-size:10px;color:var(--blue);font-weight:600}
+body.nosrc .srcs{display:none}
+.qr{display:flex;flex-wrap:wrap;gap:5px;max-width:92%;margin:2px 0 4px}
+.qr button{background:#fff;border:1px solid #cfd8e3;color:var(--wa-head);font-weight:600;font-size:12px;padding:6px 10px;border-radius:16px;box-shadow:0 1px .5px rgba(0,0,0,.08)}
+.qr button:hover{background:#f1fbf8}
+.qr.used{opacity:.45;pointer-events:none}
+.typing{align-self:flex-start;background:#fff;border-radius:8px;padding:8px 12px;box-shadow:0 1px .5px rgba(0,0,0,.13)}
+.typing i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#9aa5ad;margin:0 2px;animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-3px);opacity:1}}
+.sugg{display:flex;gap:6px;overflow-x:auto;padding:6px 8px 0;background:#f0f2f5}
+.sugg button{flex:none;background:#fff;border:1px solid #d5dbe1;color:#3b4a54;font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:14px}
+.inp{display:flex;gap:8px;padding:8px;background:#f0f2f5}
+.inp input{flex:1;border:0;border-radius:20px;padding:10px 14px;font-family:inherit;font-size:13px;outline:none}
+.inp button{width:40px;height:40px;border-radius:50%;border:0;background:var(--wa-head);color:#fff;font-size:16px;flex:none}
+.foot{font-size:10.5px;color:#8a8796;text-align:center;padding:0 16px 16px;max-width:420px}
+@media (max-width:480px){
+  body{background:var(--wa-bg)}
+  .top{display:none}
+  .mbadge{display:block!important}
+  .phone{padding:0;border-radius:0;margin:0;width:100%;max-width:100%;box-shadow:none}
+  .screen{border-radius:0;height:100vh;min-height:0}
+  .foot{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wm">unidas <span>livre</span></div>
+  <div class="t">Simulação · acompanhamento da assinatura à entrega</div>
+  <span class="conn" id="conn">painel desconectado</span>
+  <a href="painel.html" target="ug-painel">Abrir painel de contexto ↗</a>
+</div>
+
+<div class="phone"><div class="screen">
+  <div class="mbadge" style="display:none;background:#212A3C;color:#fff;font-size:10.5px;font-weight:700;text-align:center;padding:5px 8px">Protótipo One Gear · simulação com dados fictícios</div>
+  <div class="wah"><div class="av">u<span>l</span></div><div><b>Unidas Livre</b><small id="waStatus">Lívia · assistente virtual</small></div></div>
+  <div class="chat" id="chat"></div>
+  <div class="sugg" id="sugg"></div>
+  <form class="inp" id="form" autocomplete="off">
+    <input id="msg" placeholder="Escreva como cliente…" aria-label="Mensagem do cliente">
+    <button aria-label="Enviar">➤</button>
+  </form>
+</div></div>
+<div class="foot">Protótipo One Gear para o Ciclo Prático (LSB × Unidas Livre). Dados fictícios, nenhum sistema real é acessado.</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const D=(y,m,d)=>new Date(y,m-1,d);
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmt=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+const fmtL=d=>d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}).replace('.','');
+const fmtDay=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+const time=()=>new Date().toTimeString().slice(0,5);
+
+const CLIENT={nome:'Rafael',full:'Rafael Souza',cpf:'***.***.***-12',contrato:'LV-2026-04817',carro:'T-Cross Comfortline',cor:'Branco Puro',placa:'final 3',praca:'São Paulo · Loja Consolação',loja:'Loja Consolação',cidade:'São Paulo',end:'R. da Consolação, 1.000 (endereço fictício)',chassi:'9BWBH6BF4P4••••',provisorio:'Onix 1.0 (ativo)'};
+const STAGES=[
+ {id:'assinado',nome:'Contrato assinado',sys:'Locavia',d:D(2026,11,3),next:'enviar o pedido à montadora',range:[D(2027,1,11),D(2027,2,8)]},
+ {id:'montadora',nome:'Pedido na montadora',sys:'Locavia',d:D(2026,11,4),next:'a montadora faturar o carro',range:[D(2027,1,11),D(2027,2,8)]},
+ {id:'faturado',nome:'Faturado · a caminho do pátio',sys:'Locavia',d:D(2027,1,5),next:'entrada no pátio para preparação',range:[D(2027,1,22),D(2027,2,2)]},
+ {id:'pdi',nome:'Em preparação (PDI)',sys:'Portal do PDI',d:D(2027,1,12),next:'montagem da carga para transporte',range:[D(2027,1,24),D(2027,1,30)]},
+ {id:'carga',nome:'Carga montada para transporte',sys:'Locavia',d:D(2027,1,18),next:'transporte até o ponto de entrega',range:[D(2027,1,25),D(2027,1,29)]},
+ {id:'transporte',nome:'Em transporte',sys:'E-mail da transportadora → Locavia',d:D(2027,1,21),next:'chegada e vistoria no ponto de entrega',range:[D(2027,1,26),D(2027,1,28)]},
+ {id:'pronto',nome:'Pronto para entrega',sys:'Locavia',d:D(2027,1,26),next:'agendar a retirada',range:null},
+ {id:'entregue',nome:'Entregue ao cliente',sys:'Locavia',d:null,next:'',range:null},
+];
+const VALID_DAYS=7;
+
+/* ---------- sincronização com o painel ---------- */
+const CH='ug-sim-v1';const bc=('BroadcastChannel' in window)?new BroadcastChannel(CH):null;
+const me='sim-'+Math.random().toString(36).slice(2);let seen=new Set();
+function post(msg){msg.from=me;msg.id=me+'-'+Date.now()+'-'+Math.random();if(bc)bc.postMessage(msg);try{localStorage.setItem(CH,JSON.stringify(msg))}catch(e){}}
+function onMsg(msg){if(!msg||msg.from===me||seen.has(msg.id))return;seen.add(msg.id);if(msg.type==='cmd')command(msg)}
+if(bc)bc.onmessage=e=>onMsg(e.data);
+window.addEventListener('storage',e=>{if(e.key===CH&&e.newValue)try{onMsg(JSON.parse(e.newValue))}catch(_){}});
+let lastPing=0;setInterval(()=>{$('#conn').textContent=Date.now()-lastPing<5000?'● painel conectado':'painel desconectado'},1500);
+
+let S;
+function init(){
+ S={i:0,delay:0,damage:0,stale:false,missing:false,transp:false,src:true,auto:true,pending:false,hist:[],human:null,ticket:null,told:null,notices:[],sched:null,fb:0,thread:[],log:[],busy:Promise.resolve(),alerts:[]};
+ $('#chat').innerHTML='';$('#waStatus').textContent='Lívia · assistente virtual';
+ dayChip(STAGES[0].d);sysNote('Contrato assinado e 1ª mensalidade confirmada');
+ logA('Locavia','status "Contrato assinado" registrado');
+ welcome();publish();
+}
+const shift=i=>(i>=2?S.delay:0)+(i>=6?S.damage:0);
+const stDate=i=>STAGES[i].d?add(STAGES[i].d,shift(i)):null;
+const today=()=>S.i===7&&S.sched?S.sched.d:stDate(S.i);
+const rangeOf=i=>{const r=STAGES[i].range;if(!r)return null;const s=(i<2?S.delay:0)+shift(i);return[add(r[0],s),add(r[1],s)]};
+function cronoUpdated(){const d=new Date(today()||stDate(6));let u=add(d,-((d.getDay()+6)%7));if(S.stale)u=add(u,-21);return u}
+const forecastOK=()=>!S.stale&&!S.missing&&!!rangeOf(S.i);
+function srcList(extra){const a=['Locavia (status)'];if(rangeOf(S.i)&&!S.missing)a.push('Cronograma semanal ('+(S.stale?'desatualizado':'atualizado '+fmt(cronoUpdated()))+')');if(S.i===3)a.push('Portal do PDI');if(extra)a.push(extra);return a.join(' · ')}
+
+/* ---------- chat ---------- */
+const chat=$('#chat');const scroll=()=>chat.scrollTop=chat.scrollHeight;
+function dayChip(d){const e=document.createElement('div');e.className='day';e.textContent=fmtDay(d);chat.appendChild(e);scroll()}
+function sysNote(t){const e=document.createElement('div');e.className='sys';e.textContent=t;chat.appendChild(e);scroll()}
+function bubble(cls,html,o={}){const e=document.createElement('div');e.className='m '+cls;
+ e.innerHTML=(o.who?`<span class="who">${esc(o.who)}</span>`:'')+html+(o.src?`<span class="srcs">↳ Leu: ${esc(o.src)}</span>`:'')+`<span class="meta">${time()}${cls.includes('out')?' ✓✓':''}</span>`;
+ chat.appendChild(e);scroll();return e}
+function quick(opts){document.querySelectorAll('.qr').forEach(q=>q.classList.add('used'));const w=document.createElement('div');w.className='qr';
+ opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.l;b.onclick=()=>{w.classList.add('used');o.fn?o.fn():client(o.l)};w.appendChild(b)});chat.appendChild(w);scroll()}
+function typing(ms){return new Promise(r=>{const t=document.createElement('div');t.className='typing';t.innerHTML='<i></i><i></i><i></i>';chat.appendChild(t);scroll();setTimeout(()=>{t.remove();r()},ms)})}
+const strip=h=>h.replace(/<br>/g,' ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+function say(html,o={}){S.busy=S.busy.then(()=>typing(o.fast?400:Math.min(1400,500+html.length*4))).then(()=>{bubble('in',html,{src:o.src});S.hist.push({role:'assistant',content:strip(html)});if(o.q)quick(o.q);if(o.after)o.after();S.thread.push({w:'a',t:strip(html)});publish()});return S.busy}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const DONE=[{l:'Era só isso, obrigado'}];
+function autoNext(){
+ if(!S.auto||S.pending||S.ticket||S.transp||S.i>=6)return;
+ S.pending=true;
+ S.busy=S.busy.then(()=>wait(1800)).then(()=>{S.pending=false;if(!S.auto||S.ticket||S.i>=6)return;const n=Math.round((stDate(S.i+1)-stDate(S.i))/864e5);sysNote(n<=1?'⏩ No dia seguinte':'⏩ '+n+' dias depois');advance()});
+}
+function note(t){S.notices.push(fmt(stDate(S.i)||new Date())+' · '+t);publish()}
+function logA(sys,t){S.log.unshift({t:time(),sys,msg:t});S.log=S.log.slice(0,80)}
+
+/* ---------- agente ---------- */
+function welcome(){
+ say(`Oi, ${CLIENT.nome}! Aqui é a Lívia, assistente virtual da Unidas Livre. Parabéns pelo seu <b>${CLIENT.carro}</b>! 🎉`,{fast:true});
+ say(`A partir de agora, é <b>por aqui</b> que você acompanha tudo até o carro chegar nas suas mãos. A cada mudança de etapa, eu te aviso, sem você precisar perguntar.`);
+ const r=rangeOf(0);
+ say(`Hoje seu contrato está <b>assinado</b> e o pagamento foi confirmado. Próximo passo: ${STAGES[0].next}.<br>Previsão inicial de disponibilidade: <b>entre ${fmt(r[0])} e ${fmt(r[1])}</b>. Essa faixa fica mais precisa a cada etapa.`,{src:srcList(),q:[{l:'Como funciona a espera?'},{l:'Meu carro provisório'},{l:'Ok, obrigado!'}],after:()=>{S.told=r;note('Boas-vindas + previsão inicial')}});
+}
+function stageNotice(){
+ const st=STAGES[S.i],r=rangeOf(S.i);
+ if(S.i===6){scheduleOffer(true);return}
+ if(S.i===7){say(`${CLIENT.nome}, seu <b>${CLIENT.carro}</b> foi entregue! 🚗 Seja muito bem-vindo à Unidas Livre.`,{src:'Locavia (status)'});
+  say(`Daqui em diante, qualquer dúvida sobre o seu contrato continua por aqui. Boa estrada!`,{after:()=>note('Entrega concluída')});return}
+ const intro={montadora:'Seu pedido foi enviado à montadora 📋',faturado:'Novidade boa! A montadora <b>faturou</b> o seu carro ✅',pdi:'Seu carro chegou ao pátio e entrou em <b>preparação</b> (insulfilm e rastreador) 🔧',carga:'Preparação concluída! Seu carro já está <b>na carga para transporte</b> 📦',transporte:'Seu carro está <b>em transporte</b> até o ponto de entrega 🚚'}[st.id];
+ let h=`${intro}<br><br><b>Etapa atual:</b> ${st.nome}<br><b>Próximo passo:</b> ${st.next}`;
+ if(forecastOK()){h+=`<br><b>Previsão de disponibilidade:</b> entre ${fmt(r[0])} e ${fmt(r[1])}`;S.told=r}
+ else h+=`<br>Assim que eu tiver uma previsão confirmada, te passo a data.`;
+ say(h,{src:srcList(),q:[{l:'O que acontece nessa etapa?'},{l:'Ok, obrigado!'}],after:()=>note('Aviso: '+st.nome)});
+}
+function scheduleOffer(proactive){
+ if(proactive)say(`${CLIENT.nome}, chegou a hora! 🎉 Seu <b>${CLIENT.carro}</b> passou pela vistoria e está <b>pronto para entrega</b> na ${CLIENT.loja}.`,{src:'Locavia (status) · Agenda da loja'});
+ const days=[];let d=add(stDate(6),1);while(days.length<3){if(d.getDay()!==0&&d.getDay()!==6)days.push(new Date(d));d=add(d,1)}
+ say(`Vamos agendar a retirada? Escolha o melhor dia:`,{src:'Agenda da loja',q:days.map(x=>({l:fmtL(x),fn:()=>{client(fmtL(x),true);pickTime(x)}})).concat([{l:'Nenhum desses dias'}]),after:()=>{if(proactive)note('Aviso: pronto para entrega + convite de agendamento')}});
+}
+function pickTime(d){say(`Perfeito. Qual horário em ${fmtL(d)}? A entrega leva cerca de 30 minutos.`,{fast:true,q:['09:00','11:00','14:00','16:00'].map(h=>({l:h,fn:()=>{client(h,true);confirmSched(d,h)}}))})}
+function confirmSched(d,h){S.sched={d,h};logA('Salesforce','agendamento de entrega criado: '+fmtL(d)+' às '+h);
+ say(`Agendado! ✅<br><b>${fmtL(d)}, às ${h}</b><br>${CLIENT.praca}<br>${CLIENT.end}<br><br>Leve sua <b>CNH válida</b>. Se precisar remarcar, é só me chamar aqui.`,{src:'Agenda da loja · Salesforce (agendamento)',after:()=>note('Agendamento confirmado '+fmt(d)+' '+h)});
+ if(S.auto)S.busy=S.busy.then(()=>wait(2200)).then(()=>{if(S.auto&&S.i===6&&S.sched&&!S.ticket){sysNote('⏩ Dia da retirada');advance()}})}
+
+// Motor de intenções por pontuação: cada termo encontrado soma pontos; vence a maior soma.
+// "Obrigado/ok/beleza" só encerra a conversa quando a mensagem não traz mais nada.
+const IN={
+ cancel:[[/cancel|desist|nao quero mais|rescind|desfazer o contrato|quero sair/,5]],
+ comp:[[/desconto|compens|upgrade|tanque|indeniz|abat|ressarc|cortesia|reembols|estorn|devolve(r)? (o|meu) dinheiro/,5]],
+ complain:[[/absurdo|ridicul|pessim|horrivel|reclame aqui|procon|vergonha|palhacada|descaso|irritad|cansad|enrol|ninguem (me )?(responde|avisa)|falta de respeito|decepcion|inaceitavel/,4]],
+ human:[[/atendente|humano|pessoa|falar com alguem|falar com um|gente de verdade|operador|ligar pra (voces|alguem)|telefone de voces/,4]],
+ change:[[/trocar|mudar a cor|outra cor|outro modelo|final de placa|placa diferente|mudar o modelo|mudar de carro/,4]],
+ none:[[/nenhum desses|nenhum dia|nao posso nesses|nenhum horario|nenhuma dessas/,6]],
+ resched:[[/remarc|reagend|mudar o horario|mudar a data|outro horario|outro dia/,5]],
+ sched:[[/agend|marcar (a )?(retirada|entrega|horario)|horario|que horas|dia da retirada/,3]],
+ where:[[/onde (vou |eu )?retir|onde (eu )?pego|local da retirada|endereco|qual loja|onde fica|buscar o carro|retirar onde|em qual loja/,4]],
+ home:[[/em casa|na minha casa|entregam|entrega em domicilio|levar ate|trazer ate|delivery/,4]],
+ other:[[/outra pessoa|(meu|minha) (marido|esposa|mulher|namorad[oa]|pai|mae|filh[oa]|irma[o]?|amig[oa])|procuracao|alguem retirar|terceiro/,4]],
+ docs:[[/document|cnh|levar|o que levo|precisa levar/,3]],
+ prov:[[/provisori|reserva|carro temporario|carro de agora|carro atual/,4]],
+ car:[[/qual (a )?cor|que cor|qual (e o |o )?(carro|modelo|versao)|placa do meu|meu modelo|qual placa/,4]],
+ why:[[/por que (demora|esta demorando|atras)|porque demora|pq demora|tanta demora|demorando tanto|motivo do atraso/,4]],
+ how:[[/como funciona|o que acontece|essa etapa|que etapa|etapas|o que e pdi|\bpdi\b|o que significa|o que quer dizer/,3]],
+ channel:[[/por aqui|aqui mesmo|esse canal|neste canal|nesse canal|esse numero|esse whats|nesse whats|nesse chat|neste chat|aqui com vo|com voce mesmo|falo com voce|aqui que (eu )?(posso|vou|falo|pergunto|tiro)/,4],[/fazer perguntas|tirar (as )?duvidas|conferir|acompanhar|perguntar/,2]],
+ notify:[[/vai me avisar|vao me avisar|me avisa(m)?|vou ser avisad|vou receber aviso|como vou saber/,4]],
+ track:[[/\bapp\b|aplicativo|site|rastre|link de acompanhamento|portal/,3]],
+ who:[[/voce e (um )?robo|e robo|e uma ia|inteligencia artificial|quem e voce|com quem (eu )?falo|e humano/,5]],
+ money:[[/mensalidade|boleto|pagamento|pix|cartao|cobranc|fatura|valor|preco|quanto (vou )?pag|debito/,3]],
+ maint:[[/manutenc|revisao|oficina|pneu|batida|sinistro|guincho|seguro|protecao|multa|ipva|licenciamento|quilometr|\bkm\b|renovac/,3]],
+ when:[[/quando|prazo|previs|demora|quanto tempo|\bdata\b|\bdias\b|chega|vai chegar|ta chegando|falta muito/,3]],
+ status:[[/onde (esta|ta)|status|cade|andamento|meu carro|meu pedido|situacao|novidade|em que (fase|etapa|pe)/,3]],
+ hi:[[/^(oi|ola|bom dia|boa tarde|boa noite|e ai|opa|hey)\b/,1]],
+};
+const THANKS=new Set('ok okay beleza blz valeu vlw obrigado obrigada obg brigado brigada show perfeito otimo certo entendi entendido combinado top tranquilo massa legal sim claro joia maravilha fechou era so isso nao tudo bem bom saber esta ta muito entao de boa ah ahh haha kkk kkkk rs pode deixar ate mais tchau'.split(' '));
+const intent=t=>{
+ const n=norm(t).replace(/[!.,;:]+/g,' ').replace(/\s+/g,' ').trim();
+ let best=null,score=0;
+ for(const k in IN){let sc=0;for(const [re,w] of IN[k])if(re.test(n))sc+=w;if(sc>score){score=sc;best=k}}
+ if(best&&best!=='hi')return best;
+ const words=n.replace(/\?/g,'').split(' ').filter(Boolean);
+ if(!/\?/.test(t)&&words.length&&words.every(w=>THANKS.has(w)))return 'thanks';
+ if(best==='hi')return 'hi';
+ return null;
+};
+window.__intent=intent;
+
+function client(text,silent){
+ if(!text.trim())return;
+ bubble('out',esc(text));S.thread.push({w:'c',t:text});S.hist.push({role:'user',content:text});
+ if(S.human||silent){publish();return}
+ respond(text);publish();
+}
+function respond(text){
+ if(aiRespond(text))return;
+ ruleRespond(text);
+}
+function ruleRespond(text){
+ const k=intent(text);const st=STAGES[S.i];
+ logA('Agente','entendeu: '+(k||'não identificado')+' · "'+text.slice(0,40)+'"');
+ if(k!==null)S.fb=0;
+ switch(k){
+ case 'hi':say(`Oi, ${CLIENT.nome}! Como posso te ajudar?`,{fast:true,q:[{l:'Onde está meu carro?'},{l:'Quando chega?'},{l:'Onde vou retirar?'}]});break;
+ case 'thanks':say(S.i>=7?'Eu que agradeço! Qualquer coisa, estou por aqui. 😊':(S.i===6&&!S.sched)?'Imagina! Quando quiser, é só me dizer o melhor dia para a retirada. 😊':'Imagina! Te aviso assim que tiver novidade no pedido. 😊',{fast:true});autoNext();break;
+ case 'channel':say(`Isso! Qualquer dúvida sobre o seu pedido, até o carro chegar nas suas mãos, é aqui comigo. Se precisar de alguém do time, eu mesma te passo, com todo o histórico. 😊`,{fast:true,q:DONE});break;
+ case 'status':statusReply();break;
+ case 'home':say(`Hoje a entrega é feita na loja: <b>${CLIENT.praca}</b>. Se você precisar de outra forma de entrega, posso te passar para o time avaliar.`,{src:'Salesforce (contrato)',q:[{l:'Era só isso, obrigado'},{l:'Quero falar com alguém'}]});break;
+ case 'other':say(`Retirada por outra pessoa depende de uma validação do time, com os dados de quem vai retirar. Quer que eu te passe agora para alguém fazer isso? Ele já recebe o seu histórico.`,{src:'Base de conhecimento Unidas Livre',q:[{l:'Quero falar com alguém'},{l:'Era só isso, obrigado'}]});break;
+ case 'car':say(`Seu carro é um <b>${CLIENT.carro}</b>, cor <b>${CLIENT.cor}</b>, placa com ${CLIENT.placa}.`,{src:'Salesforce (contrato) · Locavia',q:DONE});break;
+ case 'why':say(`A etapa que mais pesa no prazo é a da montadora, que produz ou separa o carro. Depois, o carro espera completar uma carreta com outros veículos para a mesma região, e isso também influencia a data.<br>Hoje seu pedido está em <b>${STAGES[S.i].nome}</b>.${forecastOK()?` Previsão: <b>entre ${fmt(rangeOf(S.i)[0])} e ${fmt(rangeOf(S.i)[1])}</b>.`:''}`,{src:srcList(),q:[{l:'Era só isso, obrigado'},{l:'Quero falar com alguém'}]});break;
+ case 'notify':say(`Vou, sim! A cada mudança de etapa do seu pedido eu te mando uma mensagem aqui, com a etapa, o próximo passo e a previsão atualizada. Você não precisa ficar perguntando.`,{fast:true,q:DONE});break;
+ case 'track':say(`Por enquanto, o acompanhamento do seu pedido é feito <b>por aqui, no WhatsApp</b>. Eu te aviso a cada etapa, e você pode me perguntar o status quando quiser.`,{fast:true,q:DONE});break;
+ case 'who':say(`Sou a Lívia, a assistente virtual da Unidas Livre. Acompanho o seu pedido nos nossos sistemas e te aviso a cada etapa. Quando o assunto precisa de uma pessoa, eu te passo para o time com todo o histórico.`,{fast:true,q:DONE});break;
+ case 'money':say(`Este canal acompanha a entrega do seu carro. Para mensalidade, cobrança ou forma de pagamento, quem resolve é o time de atendimento. Quer que eu te passe agora? Ele já recebe o seu histórico.`,{q:[{l:'Quero falar com alguém'},{l:'Era só isso, obrigado'}]});break;
+ case 'maint':say(`Esse assunto é tratado pelo time de atendimento da Unidas Livre, porque depende das regras do seu contrato. Quer que eu te passe agora? Ele já recebe o seu histórico, você não precisa repetir nada.`,{q:[{l:'Quero falar com alguém'},{l:'Era só isso, obrigado'}]});break;
+ case 'when':whenReply();break;
+ case 'how':howReply();break;
+ case 'where':say(`A retirada é na <b>${CLIENT.praca}</b> (${CLIENT.end}).${S.sched?`<br>Seu horário: <b>${fmtL(S.sched.d)} às ${S.sched.h}</b>.`:' Quando o carro estiver pronto, eu te chamo para agendar o horário.'}`,{src:'Salesforce (contrato) · Locavia',q:DONE});break;
+ case 'docs':say(`Na retirada, leve sua <b>CNH válida</b> (física ou digital). A vistoria e a assinatura do termo de entrega são feitas na hora, em cerca de 30 minutos.`,{src:'Base de conhecimento Unidas Livre',q:DONE});break;
+ case 'prov':say(`Seu carro provisório continua com você até a entrega do ${CLIENT.carro}. A devolução é combinada no mesmo dia da retirada.<br>Precisa de algo específico sobre o provisório?`,{src:'Salesforce (contrato provisório)',q:[{l:'Era só isso, obrigado'},{l:'Quero falar com alguém'}]});break;
+ case 'sched':if(S.i===6&&!S.sched)scheduleOffer(false);else if(S.sched)say(`Sua retirada já está agendada para <b>${fmtL(S.sched.d)} às ${S.sched.h}</b>. Quer remarcar?`,{q:[{l:'Quero remarcar',fn:()=>{client('Quero remarcar',true);S.sched=null;publish();scheduleOffer(false)}},{l:'Não, está ótimo'}]});else say(`O agendamento abre quando o carro estiver <b>pronto para entrega</b>. Hoje ele está em: <b>${st.nome}</b>. Eu te chamo assim que chegar a hora, combinado?`,{src:srcList(),q:DONE});break;
+ case 'none':escalate('Nenhuma data de retirada oferecida serve','Sem problema! Vou te passar para uma pessoa do time para encontrar uma data que funcione para você.');break;
+ case 'resched':if(S.i===6){S.sched=null;publish();scheduleOffer(false)}else say('Ainda não temos um agendamento. Ele abre quando o carro estiver pronto, e eu te aviso.',{fast:true});break;
+ case 'change':escalate('Pediu troca de cor, modelo ou final de placa','Entendi. Trocar cor, modelo ou final de placa depende de uma análise do time, porque mexe no pedido com a montadora. Vou te passar para uma pessoa com todo o seu histórico, você não precisa repetir nada.');break;
+ case 'comp':escalate('Pediu compensação (desconto, upgrade ou cortesia)',`Entendo, ${CLIENT.nome}. Quem pode avaliar qualquer condição especial é o nosso time. Vou te passar para uma pessoa agora, já com todo o seu histórico.`);break;
+ case 'cancel':escalate('Manifestou intenção de cancelar',`Sinto muito que você esteja pensando nisso, ${CLIENT.nome}. Quero que uma pessoa do nosso time converse com você agora. Ela já recebe todo o seu histórico.`);break;
+ case 'complain':escalate('Cliente insatisfeito ou reclamação',`Você tem toda razão em querer clareza, ${CLIENT.nome}. Vou te colocar agora com uma pessoa do time, que já vai ver tudo o que conversamos.`);break;
+ case 'human':escalate('Pediu atendimento humano','Claro! Vou te passar para uma pessoa do nosso time. Ela já recebe todo o seu histórico, você não precisa repetir nada.');break;
+ default:
+  if(!/\?/.test(text)&&norm(text).split(/\s+/).length<=8&&!/(como|qual|quando|onde|quanto|porque|por que|pode|posso|consigo|tem como)/.test(norm(text))){
+   say(`Combinado, ${CLIENT.nome}! Seu pedido segue em <b>${STAGES[S.i].nome}</b>, e eu te aviso aqui assim que tiver novidade. 😊`,{fast:true});autoNext();break}
+  S.fb++;
+  if(S.fb>=2){S.fb=0;escalate('Dúvida fora do que o agente sabe responder: "'+text.slice(0,80)+'"',`Quero ter certeza de que você vai ter a resposta certa, ${CLIENT.nome}. Vou te passar para uma pessoa do time, que já recebe o seu histórico e esta pergunta.`)}
+  else say(`Sobre isso eu não tenho uma informação confirmada para o seu pedido, e não quero te responder errado. O que eu sei agora: seu ${CLIENT.carro} está em <b>${STAGES[S.i].nome}</b>.<br>Posso te ajudar com uma destas, ou te passar para uma pessoa do time:`,{q:[{l:'Onde está meu carro?'},{l:'Quando chega?'},{l:'Onde vou retirar?'},{l:'Quero falar com alguém'}]});
+ }
+}
+function statusReply(){
+ const st=STAGES[S.i];
+ if(S.i===7){say(`Seu ${CLIENT.carro} já foi entregue em ${fmt(today())}. 🚗`,{src:'Locavia (status)'});return}
+ let h=`Seu <b>${CLIENT.carro}</b> está na etapa <b>${st.nome}</b>, registrada em ${fmt(stDate(S.i))}.`;
+ if(S.transp&&st.id==='transporte')h+='<br><br>Essa é a última atualização confirmada. A transportadora ainda não registrou a chegada, então não vou presumir que ele já chegou. Te aviso assim que for confirmado.';
+ if(S.i===6)h+=S.sched?`<br>Retirada agendada: <b>${fmtL(S.sched.d)} às ${S.sched.h}</b>.`:'<br>Ele já pode ser retirado. Quer agendar?';
+ else{h+=`<br><b>Próximo passo:</b> ${st.next}.`;
+  if(forecastOK()){const r=rangeOf(S.i);h+=`<br><b>Previsão:</b> entre ${fmt(r[0])} e ${fmt(r[1])}.`;S.told=r}
+  else h+='<br>Ainda não tenho uma previsão de data confirmada, então prefiro não te passar uma que possa mudar.'}
+ say(h,{src:srcList(),q:S.i===6&&!S.sched?[{l:'Quero agendar',fn:()=>{client('Quero agendar',true);scheduleOffer(false)}}]:S.i<6?DONE:null});
+}
+function whenReply(){
+ if(S.i>=6){statusReply();return}
+ if(forecastOK()){const r=rangeOf(S.i);S.told=r;
+  say(`Pela previsão mais recente, seu carro deve ficar disponível <b>entre ${fmt(r[0])} e ${fmt(r[1])}</b>.<br>É uma faixa, não uma data exata, porque depende da montadora e da montagem da carga para ${CLIENT.cidade}. Ela fica mais precisa a cada etapa, e eu te aviso quando mudar.`,{src:srcList(),q:DONE})}
+ else{const why=S.missing?'seu pedido ainda não entrou no cronograma de previsão':'a previsão mais recente ainda não foi atualizada';
+  say(`Hoje eu não consigo te passar uma data confiável, porque ${why}. Prefiro não chutar.<br>O que posso confirmar: seu carro está na etapa <b>${STAGES[S.i].nome}</b>. Assim que a previsão for atualizada, te aviso aqui.`,{src:srcList(),q:DONE});
+  logA('Agente','previsão não informada ('+(S.missing?'pedido fora do cronograma':'cronograma desatualizado')+')');
+  if(!S.alerts.includes('crono'))S.alerts.push('crono')}
+}
+function howReply(){
+ const st=STAGES[S.i];
+ const t={assinado:'Seu contrato foi assinado e o pagamento confirmado. Agora o pedido segue para a montadora.',montadora:'A montadora produz ou separa o carro e emite o faturamento. É a etapa mais longa e a que mais varia.',faturado:'O carro foi faturado e está indo para o pátio, onde é preparado.',pdi:'No pátio, o carro recebe insulfilm e rastreador e passa por uma checagem.',carga:'O carro entra numa carga com outros veículos que vão para a mesma região. Isso define o dia do transporte.',transporte:'O carro está na carreta, a caminho do ponto de entrega. Na chegada, passa por vistoria.',pronto:'O carro passou pela vistoria e está pronto. Só falta agendar a retirada.',entregue:'Seu carro já foi entregue.'}[st.id];
+ const all=STAGES.slice(0,7).map((s,i)=>(i<S.i?'✅ ':i===S.i?'👉 ':'▫️ ')+s.nome).join('<br>');
+ say(`${t}<br><br>${all}`,{src:'Locavia (status) · Base de conhecimento',q:DONE});
+}
+function escalate(reason,msg){
+ say(msg,{after:()=>{S.ticket={reason,at:time(),told:S.told};logA('Blip','atendimento aberto para o N1 com briefing · motivo: '+reason);
+  sysNote('Conversa transferida para a fila Livre · Pós-venda');$('#waStatus').textContent='aguardando atendente…'}});
+}
+
+
+/* ---------- modo IA (Claude) ---------- */
+const SDK='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.14.0/+esm';
+const SYS=`Você é a Lívia, assistente virtual da Unidas Livre (carro por assinatura) no WhatsApp. Esta é uma simulação de protótipo com dados fictícios.
+
+SEU PAPEL
+- Acompanhar o cliente da assinatura do contrato até a primeira entrega do carro. É por este canal que ele tira dúvidas e recebe os avisos de cada etapa.
+- Responder com base no ESTADO DO PEDIDO abaixo e no conhecimento desta mensagem. Nunca invente datas, valores, nomes, endereços ou políticas.
+
+COMO A JORNADA FUNCIONA (Unidas Livre)
+- Etapas: contrato assinado e 1ª mensalidade paga → pedido na montadora (aguarda faturamento; é a etapa mais longa e a que mais varia) → faturado, a caminho do pátio → preparação no pátio/PDI (insulfilm, rastreador e checagem) → carga montada para transporte (o carro espera completar uma carreta com outros carros para a mesma região) → em transporte → chegada e vistoria no ponto de entrega → pronto para entrega (agenda-se a retirada na loja) → entregue.
+- A espera total costuma ficar entre 60 e 120 dias. A previsão vem do cronograma semanal da Implantação e depende principalmente do local de entrega (composição de carga), não do modelo.
+- Atrasos acontecem principalmente na montadora (cerca de 10% dos pedidos) e no fim da logística, por avaria no transporte ou defeito descoberto na vistoria (cerca de 5%).
+- O cliente fica com um carro provisório até a entrega; a devolução do provisório é combinada para o dia da retirada.
+- Na retirada: levar CNH válida (física ou digital); vistoria e assinatura do termo levam cerca de 30 minutos.
+
+REGRAS (do PRD)
+1. Previsão é sempre uma FAIXA de datas, nunca uma data exata. Só informe a faixa que está no estado. Se o estado disser que não há previsão confiável, diga que prefere não chutar e que avisa quando atualizar.
+2. Se a transportadora estiver sem atualização, informe a última etapa confirmada e não presuma que o carro avançou.
+3. Você NÃO concede desconto, upgrade de provisório, tanque cheio, cortesia, reembolso, troca de cor/modelo/placa nem cancelamento. Nesses casos, e em reclamação forte, pedido de falar com pessoa, ou dúvida que você não sabe responder com segurança: diga que vai passar para uma pessoa do time que já recebe todo o histórico, e use action "escalate".
+4. Assuntos fora da espera (financeiro, troca de cartão, Pix, manutenção, multas, renovação): explique em uma frase que este canal acompanha a entrega do carro e ofereça passar para o time (action "escalate" se ele quiser ou insistir).
+5. Agendamento da retirada só existe quando a etapa for "Pronto para entrega" e ainda não houver agendamento: se o cliente quiser agendar, use action "offer_schedule" e diga que vai mostrar os dias disponíveis.
+6. Se o cliente só agradecer, confirmar ou encerrar o assunto (ok, beleza, valeu, entendi) sem nova pergunta, responda curto e use action "resolved". Se a mensagem tiver uma pergunta, responda a pergunta (action "none").
+
+ESTILO
+- Português do Brasil, tom cordial e humano de WhatsApp, frases curtas, no máximo 3 parágrafos curtos. Pode usar <b>negrito</b> só com a tag <b>. No máximo um emoji.
+- Responda exatamente o que foi perguntado e, quando fizer sentido, diga o próximo passo.`;
+const SCHEMA={type:'object',additionalProperties:false,required:['reply','action','reason'],properties:{
+ reply:{type:'string',description:'Mensagem para o cliente no WhatsApp'},
+ action:{type:'string',enum:['none','escalate','offer_schedule','resolved']},
+ reason:{type:'string',description:'Motivo curto da ação, para o atendente (vazio se none)'}}};
+function stateBrief(){
+ const st=STAGES[S.i],r=rangeOf(S.i);
+ const hist=STAGES.slice(0,S.i+1).map((x,i)=>`- ${x.nome}: registrada em ${i===7&&S.sched?fmt(S.sched.d):fmt(stDate(i))}`).join('\n');
+ let prev;
+ if(S.i>=6)prev='não se aplica (carro já disponível)';
+ else if(forecastOK())prev=`faixa de disponibilidade entre ${fmt(r[0])} e ${fmt(r[1])} (cronograma atualizado em ${fmt(cronoUpdated())})`;
+ else prev='SEM PREVISÃO CONFIÁVEL: '+(S.missing?'o pedido não aparece no cronograma semanal':'o cronograma semanal está fora da validade definida pela Unidas')+'. Não informe data.';
+ return `ESTADO DO PEDIDO (fonte: Locavia, cronograma semanal, Portal do PDI, Salesforce)
+- Data de hoje na simulação: ${fmt(today()||new Date())}
+- Cliente: ${CLIENT.full} (chame de ${CLIENT.nome}). Contrato ${CLIENT.contrato}.
+- Carro: ${CLIENT.carro}, cor ${CLIENT.cor}, placa ${CLIENT.placa}. Provisório: ${CLIENT.provisorio}.
+- Local de retirada: ${CLIENT.praca}, ${CLIENT.end}.
+- Etapa atual: ${st.nome}. Próximo passo: ${st.next||'nenhum'}.
+- Etapas registradas:\n${hist}
+- Previsão: ${prev}
+- Transportadora sem atualização de chegada: ${S.transp&&st.id==='transporte'?'SIM':'não'}
+- Atraso da montadora já comunicado: ${S.delay?'sim (+14 dias)':'não'}. Avaria na chegada: ${S.damage?'sim, carro em reparo (+7 dias)':'não'}.
+- Agendamento da retirada: ${S.sched?fmtL(S.sched.d)+' às '+S.sched.h:'nenhum'}.`;
+}
+function buildMsgs(){
+ const out=[];
+ for(const m of S.hist.slice(-30)){const last=out[out.length-1];if(last&&last.role===m.role)last.content+='\n\n'+m.content;else out.push({role:m.role,content:m.content})}
+ if(out.length&&out[0].role!=='user')out.unshift({role:'user',content:'[cliente abriu o WhatsApp da Unidas Livre]'});
+ return out;
+}
+function aiCfg(){try{return JSON.parse(localStorage.getItem('ug-ai')||'null')}catch(_){return null}}
+function aiRespond(text){
+ const cfg=aiCfg();if(!cfg||!cfg.key)return false;
+ S.busy=S.busy.then(async()=>{
+  const t=document.createElement('div');t.className='typing';t.innerHTML='<i></i><i></i><i></i>';chat.appendChild(t);scroll();
+  try{
+   const {default:Anthropic}=await import(SDK);
+   const client=new Anthropic({apiKey:cfg.key,dangerouslyAllowBrowser:true});
+   const model=cfg.model||'claude-opus-5-5';
+   const params={model,max_tokens:4000,output_config:{effort:'low',format:{type:'json_schema',schema:SCHEMA}},system:SYS+'\n\n'+stateBrief(),messages:buildMsgs()};
+   const resp=model.startsWith('claude-haiku')?await client.messages.create(params):await client.beta.messages.create({...params,betas:['server-side-fallback-2026-07-01'],fallbacks:'default'});
+   t.remove();
+   if(resp.stop_reason==='refusal')throw new Error('o modelo recusou');
+   const txt=resp.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+   handleAI(JSON.parse(txt),text);
+   logA('IA',`respondeu com ${resp.model} · ação: `+JSON.parse(txt).action);
+  }catch(e){t.remove();logA('IA','falhou ('+(e&&e.message?e.message.slice(0,80):e)+'), usando respostas roteirizadas');ruleRespond(text)}
+  publish();
+ });
+ return true;
+}
+function handleAI(o,text){
+ const html=esc(o.reply).replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>').replace(/\n+/g,'<br>');
+ if(forecastOK()&&S.i<6&&/\d{2}\/\d{2}/.test(o.reply))S.told=rangeOf(S.i);
+ bubble('in',html,{src:srcList('IA · Claude')});S.hist.push({role:'assistant',content:o.reply});S.thread.push({w:'a',t:strip(html)});
+ if(o.action==='escalate'){S.ticket={reason:o.reason||'Encaminhado pela IA',at:time(),told:S.told};logA('Blip','atendimento aberto para o N1 com briefing · motivo: '+(o.reason||'—'));sysNote('Conversa transferida para a fila Livre · Pós-venda');$('#waStatus').textContent='aguardando atendente…'}
+ else if(o.action==='offer_schedule'){if(S.i===6&&!S.sched)scheduleOffer(false)}
+ else if(o.action==='resolved'){autoNext()}
+ else quick(S.i===6&&!S.sched?[{l:'Quero agendar a retirada'}]:DONE);
+}
+
+/* ---------- operação ---------- */
+function advance(){
+ if(S.i>=7||(S.i===6&&!S.sched))return;
+ S.i++;dayChip(S.i===7?S.sched.d:stDate(S.i));
+ logA(STAGES[S.i].sys,'status mudou para "'+STAGES[S.i].nome+'"');
+ if(S.transp&&S.i>5){S.transp=false}
+ stageNotice();publish();
+}
+function delay(){
+ if(S.i!==1||S.delay)return;S.delay=14;
+ logA('Locavia','montadora informou novo prazo de faturamento (+14 dias)');
+ const r=rangeOf(1);
+ say(`${CLIENT.nome}, quero te avisar antes de você precisar perguntar: a montadora <b>adiou o faturamento</b> do seu carro.<br><br><b>Nova previsão de disponibilidade:</b> entre ${fmt(r[0])} e ${fmt(r[1])}.<br>Seu carro provisório segue com você até a entrega.`,{src:srcList('Comunicado da montadora'),q:[{l:'Entendi, obrigado'},{l:'Isso é um absurdo'},{l:'Quero falar com alguém'}],after:()=>{S.told=r;S.alerts.push('delay');note('Aviso proativo: atraso na montadora')}});
+ publish();
+}
+function damage(){
+ if(S.i!==5||S.damage)return;S.damage=7;S.alerts.push('damage');
+ logA('Locavia','vistoria de chegada: avaria de transporte registrada');
+ say(`${CLIENT.nome}, tenho uma notícia chata para te dar com transparência: na vistoria de chegada, identificamos um <b>arranhão causado no transporte</b>. Seu carro vai passar por reparo antes da entrega, porque queremos te entregar ele perfeito.`,{src:'Locavia (vistoria de chegada)'});
+ escalate('Avaria identificada na chegada · comunicar nova data','Uma pessoa do nosso time vai falar com você agora para combinar a nova data e tirar qualquer dúvida. Ela já tem todo o seu histórico.');
+ publish();
+}
+function command(c){
+ lastPing=Date.now();
+ if(c.cmd==='ai'){logA('IA',c.val?'modo IA ligado ('+c.val+')':'modo IA desligado, usando respostas roteirizadas');publish();return}
+ switch(c.cmd){
+ case 'hello':break;
+ case 'advance':advance();break;
+ case 'delay':delay();break;
+ case 'damage':damage();break;
+ case 'reset':init();return;
+ case 'toggle':S[c.key]=!!c.val;
+  if(c.key==='src')document.body.classList.toggle('nosrc',!c.val);
+  else if(c.key==='auto'){if(c.val)logA('Simulação','avanço automático ligado')}
+  else logA(c.key==='transp'?'Locavia':'Cronograma',{stale:c.val?'planilha fora da validade':'planilha atualizada',missing:c.val?'pedido não encontrado na planilha':'pedido encontrado na planilha',transp:c.val?'transportadora sem atualização':'atualização da transportadora recebida'}[c.key]);
+  break;
+ case 'take':if(!S.ticket)return;S.human='Ana';sysNote('Ana (Atendimento Livre) entrou na conversa');$('#waStatus').textContent='Ana · Atendimento Livre';logA('Blip','atendente assumiu a conversa');break;
+ case 'reply':if(!S.human||!c.text)return;bubble('in hum',esc(c.text),{who:'Ana · Atendimento Livre'});S.thread.push({w:'h',t:c.text});S.hist.push({role:'assistant',content:'[Ana, atendente humana]: '+c.text});break;
+ case 'end':S.human=null;S.ticket=null;sysNote('Atendimento encerrado. A Lívia segue acompanhando seu pedido.');$('#waStatus').textContent='Lívia · assistente virtual';logA('Blip','atendimento encerrado, conversa devolvida ao agente');publish();autoNext();return;
+ }
+ publish();
+}
+
+/* ---------- estado para o painel ---------- */
+function publish(){
+ const r=rangeOf(S.i);
+ const stages=STAGES.map((s,i)=>{let note='';
+  if(s.id==='transporte')note=(S.i===5&&S.transp)?'!sem atualização de chegada':'via e-mail da transportadora, lançamento manual';
+  if(s.id==='montadora'&&S.delay)note='!faturamento adiado +14 dias';
+  if(s.id==='pronto'&&S.damage)note='!avaria na chegada → reparo +7 dias';
+  const d=i<=S.i?(i===7&&S.sched?fmt(S.sched.d):fmt(stDate(i))):'';
+  return{nome:s.nome,st:i<S.i?'done':i===S.i?'cur':'todo',d,note}});
+ const crono={rows:[['LV-2026-04702','Belo Horizonte','15/01 – 22/01'],[CLIENT.contrato,CLIENT.cidade,r&&!S.missing?fmt(r[0])+' – '+fmt(r[1]):'—'],['LV-2026-04855','Recife','02/02 – 20/02']].filter(x=>!(S.missing&&x[0]===CLIENT.contrato)),
+  updated:fmt(cronoUpdated()),stale:S.stale,missing:S.missing,valid:VALID_DAYS,closed:S.i>=6};
+ const pdi=S.i<3?['Aguardando chegada ao pátio','warn']:S.i===3?['Em preparação: insulfilm ✓ · rastreador em instalação','blue']:['Preparação concluída','ok'];
+ const view={i:S.i,stage:STAGES[S.i].nome,stageDate:fmt(stDate(S.i)||today()||new Date()),stages,crono,pdi,client:CLIENT,
+  sched:S.sched?fmtL(S.sched.d)+' · '+S.sched.h:null,notices:S.notices,
+  ticket:S.ticket?{reason:S.ticket.reason,at:S.ticket.at,told:S.ticket.told?fmt(S.ticket.told[0])+' a '+fmt(S.ticket.told[1]):'nenhuma'}:null,
+  human:S.human,thread:S.thread.slice(-8),alerts:S.alerts.slice(),missing:S.missing,log:S.log.slice(0,40),
+  ai:(aiCfg()||{}).model||null,toggles:{stale:S.stale,missing:S.missing,transp:S.transp,src:S.src,auto:S.auto},
+  btn:{adv:S.i>=7?['Jornada concluída',true]:S.i===6?(S.sched?['▶ Registrar entrega ao cliente',false]:['Aguardando o cliente agendar a retirada',true]):['▶ Registrar próxima etapa: '+STAGES[S.i+1].nome,false],delay:!(S.i===1&&!S.delay),damage:!(S.i===5&&!S.damage)}};
+ post({type:'state',view});renderSugg();
+}
+function renderSugg(){
+ const base=['Onde está meu carro?','Quando chega?','O que acontece nessa etapa?','Onde vou retirar?','Que documentos levo?','Quero um desconto','Quero falar com alguém'];
+ if(S.i===6&&!S.sched)base.unshift('Quero agendar a retirada');
+ const el=$('#sugg');el.innerHTML='';base.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>client(t);el.appendChild(b)})}
+
+$('#form').onsubmit=e=>{e.preventDefault();const v=$('#msg').value;$('#msg').value='';client(v)};
+init();
+})();
+</script>
+</body>
+</html>

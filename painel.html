@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel de contexto · One Gear</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#212A3C;--blue:#2884FF;--ink:#4E4B59;--soft:#EAF3FF;--line:#dbe3ee;--bg:#F4F7FB;--ok:#1f9d61;--warn:#d98a00;--bad:#d64545}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Montserrat,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:13px;line-height:1.45}
+button{font-family:inherit;cursor:pointer}
+.top{background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top .wm{font-weight:800;font-size:16px;letter-spacing:-.01em}.top .wm span{color:var(--blue)}
+.top .t{font-weight:600;font-size:13px;opacity:.9}
+.top .conn{margin-left:auto;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.12)}
+.top .conn.on{background:#1f9d61}
+.top a{color:#fff;text-decoration:none;font-size:11.5px;font-weight:700;border:1px solid rgba(255,255,255,.3);padding:5px 12px;border-radius:20px}
+.empty{max-width:560px;margin:60px auto;text-align:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:28px}
+.empty b{color:var(--navy);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:16px 20px;max-width:1500px;margin:0 auto;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card h3{margin:0;font-size:12px;font-weight:700;color:#fff;background:var(--navy);padding:9px 12px;display:flex;align-items:center;gap:8px}
+.card h3 .src{margin-left:auto;font-weight:600;font-size:10px;background:var(--blue);padding:2px 8px;border-radius:10px}
+.card .body{padding:10px 12px}
+.label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin:2px 0 6px}
+.ctrl{display:flex;flex-direction:column;gap:7px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--navy);font-weight:600;font-size:12px;padding:8px 10px;border-radius:8px;text-align:left}
+.btn:hover:not(:disabled){border-color:var(--blue);background:var(--soft)}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.tg{display:flex;align-items:flex-start;gap:8px;font-size:12px;padding:4px 0;cursor:pointer}
+.tg input{margin-top:2px;accent-color:var(--blue)}
+.tg small{display:block;color:#8a8796;font-size:10.5px}
+.hint{font-size:11px;color:#8a8796}
+.tips{margin:0;padding-left:16px;font-size:11.5px}.tips li{margin-bottom:3px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:start;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12px}
+.tl li:last-child{border-bottom:0}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:4px;border:2px solid #c6cfdc;background:#fff}
+.tl li.done .dot{background:var(--ok);border-color:var(--ok)}
+.tl li.cur .dot{background:var(--blue);border-color:var(--blue);box-shadow:0 0 0 3px var(--soft)}
+.tl li.cur b{color:var(--navy)}.tl li.todo{color:#a7a4b0}
+.tl .d{font-size:11px;color:#8a8796;white-space:nowrap}
+.tl .note{display:block;font-size:10.5px;color:#8a8796}.tl .stale{color:var(--warn);font-weight:600}
+table.sheet{width:100%;border-collapse:collapse;font-size:11px}
+table.sheet th{background:var(--soft);color:var(--navy);text-align:left;padding:5px 6px;font-weight:700;border:1px solid var(--line)}
+table.sheet td{padding:5px 6px;border:1px solid var(--line)}
+table.sheet tr.me td{background:#fffbe6;font-weight:600}
+.pill{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px}
+.pill.ok{background:#e3f6ec;color:var(--ok)}.pill.warn{background:#fff1d6;color:var(--warn)}.pill.bad{background:#fde6e6;color:var(--bad)}.pill.blue{background:var(--soft);color:var(--blue)}
+.log{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto;font-size:11px}
+.log li{padding:5px 0;border-bottom:1px dashed var(--line)}.log li b{color:var(--navy)}.log .t{color:#8a8796;margin-right:6px}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0 0 8px;font-size:11.5px}
+dl.kv dt{color:#8a8796;font-weight:600}dl.kv dd{margin:0;color:var(--navy);font-weight:600}
+.reason{background:#fff1d6;color:#8a5a00;border-radius:8px;padding:7px 9px;font-size:12px;font-weight:600;margin-bottom:8px}
+.alc{background:var(--soft);border-radius:8px;padding:7px 9px;font-size:11.5px;margin:8px 0}
+.thread{background:#fafbfd;border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-height:180px;overflow:auto;font-size:11.5px}
+.thread p{margin:0 0 4px}.thread .c{color:var(--ok);font-weight:700}.thread .a{color:var(--blue);font-weight:700}.thread .h{color:var(--navy);font-weight:700}
+.reply{display:flex;gap:6px;margin-top:8px}
+.reply input{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px;font-family:inherit;font-size:12px}
+.reply button{border:0;background:var(--blue);color:#fff;font-weight:700;border-radius:8px;padding:0 12px;font-size:12px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.alert{border-left:3px solid var(--bad);background:#fdf2f2;border-radius:6px;padding:6px 8px;font-size:11.5px;margin-bottom:6px}
+.blip-empty{padding:14px 6px;text-align:center;color:#8a8796;font-size:12px}
+@media (max-width:1100px){.grid{grid-template-columns:1fr 1fr}}
+@media (max-width:720px){.grid{grid-template-columns:1fr;padding:12px 16px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wm">unidas <span>livre</span></div>
+  <div class="t">Painel de contexto · o que o agente lê e o que o time vê</div>
+  <span class="conn" id="conn">aguardando simulação…</span>
+  <a href="simulacao.html" target="ug-sim">Abrir simulação ↗</a>
+</div>
+
+<div class="empty" id="empty"><b>Abra a simulação no mesmo navegador</b><p class="hint">Este painel acompanha a conversa em tempo real. Abra <a href="simulacao.html" target="ug-sim">simulacao.html</a> em outra aba ou janela (lado a lado funciona melhor).</p></div>
+
+<div class="grid" id="grid" hidden>
+  <div class="col">
+    <div class="card"><h3>Painel do facilitador</h3><div class="body">
+      <div class="label">Simular a operação</div>
+      <div class="ctrl">
+        <button class="btn primary" data-cmd="advance" id="bAdv">▶</button>
+        <button class="btn" data-cmd="delay" id="bDelay">⚠ Montadora atrasou o faturamento</button>
+        <button class="btn" data-cmd="damage" id="bDamage">⚠ Avaria identificada na chegada</button>
+        <button class="btn" data-cmd="reset">↺ Reiniciar simulação</button>
+      </div>
+      <label class="tg" style="margin-top:10px"><input type="checkbox" data-key="auto"><span><b>Avançar sozinho quando a dúvida for resolvida</b><small>Quando o cliente encerra ("obrigado", "era só isso") ou o atendente devolve a conversa, a simulação pula alguns dias e registra a próxima etapa. Atraso e avaria continuam manuais.</small></span></label>
+<div class="label" style="margin-top:12px">Condições dos dados</div>
+      <label class="tg"><input type="checkbox" data-key="stale"><span>Cronograma semanal desatualizado<small>Fora do prazo de validade definido pela Unidas</small></span></label>
+      <label class="tg"><input type="checkbox" data-key="missing"><span>Pedido não aparece no cronograma<small>O agente não inventa previsão</small></span></label>
+      <label class="tg"><input type="checkbox" data-key="transp"><span>Transportadora sem atualização<small>O agente não presume que o carro avançou</small></span></label>
+      <label class="tg"><input type="checkbox" data-key="src"><span>Mostrar no WhatsApp as fontes lidas<small>Legenda embaixo de cada mensagem do agente</small></span></label>
+      <div class="label" style="margin-top:12px">Sugestões de teste</div>
+      <ol class="tips">
+        <li>Responda "Ok, obrigado" e veja a próxima etapa chegar sozinha, dias depois.</li>
+        <li>Pergunte "onde está meu carro?" em etapas diferentes.</li>
+        <li>Ligue "cronograma desatualizado" e pergunte o prazo.</li>
+        <li>Peça um desconto ou diga que quer cancelar.</li>
+        <li>Assuma o atendimento no Blip e responda como atendente.</li>
+        <li>Chegue em "Pronto para entrega" e agende a retirada.</li>
+      </ol>
+    </div></div>
+    <div class="card"><h3>Modo IA · Claude<span class="src" id="aiBadge">desligado</span></h3><div class="body">
+      <p class="hint" style="margin:0 0 8px">Com uma chave da API da Anthropic, a Lívia passa a responder qualquer pergunta com um modelo Claude, usando o contexto da Unidas e as regras do PRD. Sem chave, ela usa respostas roteirizadas.</p>
+      <input id="aiKey" type="password" placeholder="Chave da API (sk-ant-…)" autocomplete="off" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font-family:inherit;font-size:12px;margin-bottom:6px">
+      <select id="aiModel" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:7px;font-family:inherit;font-size:12px;margin-bottom:6px">
+        <option value="claude-opus-5-5">Claude Opus 5.5 (melhor qualidade)</option>
+        <option value="claude-haiku-5-5">Claude Haiku 5.5 (mais rápido e barato)</option>
+      </select>
+      <div class="row" style="margin-top:0"><button class="btn primary" id="aiSave">Ligar modo IA</button><button class="btn" id="aiOff">Desligar e apagar chave</button></div>
+      <p class="hint" style="margin:8px 0 0">A chave fica salva só neste navegador. Não use em computador compartilhado.</p>
+    </div></div>
+    <div class="card"><h3>Leituras e ações do agente</h3><div class="body"><ul class="log" id="log"></ul></div></div>
+  </div>
+
+  <div class="col">
+    <div class="card"><h3>Cliente e contrato<span class="src">Salesforce</span></h3><div class="body" id="cliente"></div></div>
+    <div class="card"><h3>Locavia · Pedido <span id="ped"></span><span class="src">status</span></h3><div class="body"><ul class="tl" id="loc"></ul></div></div>
+    <div class="card"><h3>Cronograma semanal · Implantação<span class="src">previsão</span></h3><div class="body" id="crono"></div></div>
+    <div class="card"><h3>Portal do PDI<span class="src">preparação</span></h3><div class="body" id="pdi"></div></div>
+  </div>
+
+  <div class="col">
+    <div class="card"><h3>Blip Desk · N1 Livre<span class="src">atendente</span></h3><div class="body" id="blip"></div></div>
+    <div class="card"><h3>Avisos enviados pelo agente</h3><div class="body" id="notices"></div></div>
+  </div>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CH='ug-sim-v1';const bc=('BroadcastChannel' in window)?new BroadcastChannel(CH):null;
+const me='panel-'+Math.random().toString(36).slice(2);const seen=new Set();
+function send(cmd,extra={}){const msg=Object.assign({type:'cmd',cmd,from:me,id:me+'-'+Date.now()+'-'+Math.random()},extra);if(bc)bc.postMessage(msg);try{localStorage.setItem(CH,JSON.stringify(msg))}catch(e){}}
+function onMsg(m){if(!m||m.from===me||seen.has(m.id))return;seen.add(m.id);if(m.type==='state')render(m.view)}
+if(bc)bc.onmessage=e=>onMsg(e.data);
+window.addEventListener('storage',e=>{if(e.key===CH&&e.newValue)try{onMsg(JSON.parse(e.newValue))}catch(_){}});
+let last=0;setInterval(()=>{send('hello');const on=Date.now()-last<5000;$('#conn').textContent=on?'● simulação conectada':'aguardando simulação…';$('#conn').classList.toggle('on',on)},2000);send('hello');
+
+document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>send(b.dataset.cmd));
+document.querySelectorAll('[data-key]').forEach(i=>i.onchange=()=>send('toggle',{key:i.dataset.key,val:i.checked}));
+
+
+function aiShow(){let c=null;try{c=JSON.parse(localStorage.getItem('ug-ai')||'null')}catch(_){}
+ $('#aiBadge').textContent=c&&c.key?'ligado':'desligado';if(c&&c.model)$('#aiModel').value=c.model;$('#aiKey').placeholder=c&&c.key?'Chave salva ('+c.key.slice(0,10)+'…)':'Chave da API (sk-ant-…)'}
+$('#aiSave').onclick=()=>{const old=JSON.parse(localStorage.getItem('ug-ai')||'null')||{};const key=$('#aiKey').value.trim()||old.key;if(!key){$('#aiKey').focus();return}
+ localStorage.setItem('ug-ai',JSON.stringify({key,model:$('#aiModel').value}));$('#aiKey').value='';aiShow();send('ai',{val:$('#aiModel').value})};
+$('#aiOff').onclick=()=>{localStorage.removeItem('ug-ai');$('#aiKey').value='';aiShow();send('ai',{val:null})};
+aiShow();
+let typingReply=false;
+function render(v){
+ last=Date.now();$('#empty').hidden=true;$('#grid').hidden=false;
+ $('#bAdv').textContent=v.btn.adv[0];$('#bAdv').disabled=v.btn.adv[1];$('#bDelay').disabled=v.btn.delay;$('#bDamage').disabled=v.btn.damage;
+ document.querySelectorAll('[data-key]').forEach(i=>i.checked=!!v.toggles[i.dataset.key]);
+ const c=v.client;$('#ped').textContent=c.contrato;
+ $('#cliente').innerHTML=`<dl class="kv"><dt>Cliente</dt><dd>${c.full} · CPF ${c.cpf}</dd><dt>Contrato</dt><dd>${c.contrato}</dd><dt>Veículo</dt><dd>${c.carro} · ${c.cor} · placa ${c.placa}</dd><dt>Chassi</dt><dd>${c.chassi}</dd><dt>Provisório</dt><dd>${c.provisorio}</dd><dt>Praça</dt><dd>${c.praca}</dd><dt>Etapa atual</dt><dd>${v.stage} (${v.stageDate})</dd><dt>Retirada</dt><dd>${v.sched||'—'}</dd></dl>`;
+ $('#loc').innerHTML=v.stages.map(s=>{const n=s.note?(s.note[0]==='!'?`<span class="note stale">${s.note.slice(1)}</span>`:`<span class="note">${s.note}</span>`):'';return `<li class="${s.st}"><span class="dot"></span><span><b>${s.nome}</b>${n}</span><span class="d">${s.d}</span></li>`}).join('');
+ const k=v.crono;
+ $('#crono').innerHTML=`<table class="sheet"><tr><th>Pedido</th><th>Praça</th><th>Faixa</th></tr>${k.rows.map(x=>`<tr class="${x[0]===c.contrato?'me':''}"><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</table>
+ <p class="hint" style="margin:7px 0 0">Atualizado em <b>${k.updated}</b> · ${k.stale?'<span class="pill bad">desatualizado</span>':'<span class="pill ok">válido</span>'} · validade: ${k.valid} dias <i>(parâmetro definido pela Unidas)</i>${k.missing?`<br><span class="pill warn">pedido ${c.contrato} não encontrado</span>`:''}${k.closed?'<br>Carro disponível: previsão encerrada.':''}</p>`;
+ $('#pdi').innerHTML=`<div style="font-size:12px">Chassi <b>${c.chassi}</b><br><span class="pill ${v.pdi[1]}">${v.pdi[0]}</span></div>`;
+ $('#notices').innerHTML=v.notices.length?`<ul class="tips">${v.notices.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'<p class="hint">Nenhum aviso ainda.</p>';
+ $('#log').innerHTML=v.log.map(l=>`<li><span class="t">${l.t}</span><b>${esc(l.sys)}</b> · ${esc(l.msg)}</li>`).join('');
+ // blip
+ let alerts='';
+ if(v.alerts.includes('delay'))alerts+=`<div class="alert"><b>Sala de Espera:</b> pedido ${c.contrato} com faturamento adiado. Cliente já avisado pelo agente.</div>`;
+ if(v.alerts.includes('damage'))alerts+=`<div class="alert"><b>Sala de Espera:</b> avaria na chegada. Definir nova data de entrega.</div>`;
+ if(v.alerts.includes('crono'))alerts+=`<div class="alert"><b>Implantação:</b> o cliente pediu previsão e o cronograma não permitiu responder (${v.missing?'pedido ausente':'planilha desatualizada'}).</div>`;
+ const b=$('#blip');const keep=$('#hm')?$('#hm').value:'';const hadFocus=document.activeElement&&document.activeElement.id==='hm';
+ if(!v.ticket){b.innerHTML=alerts+'<div class="blip-empty">Nenhum atendimento na fila.<br>O agente está conduzindo a conversa sozinho.</div>';return}
+ const t=v.ticket;
+ const th=v.thread.map(x=>`<p><span class="${x.w}">${x.w==='c'?'Cliente':x.w==='a'?'Lívia':'Ana'}:</span> ${esc(x.t)}</p>`).join('');
+ b.innerHTML=alerts+`<div class="reason">Motivo: ${esc(t.reason)} · ${t.at}</div>
+ <div class="label">Briefing gerado pelo agente</div><dl class="kv"><dt>Cliente</dt><dd>${c.full}</dd><dt>Contrato</dt><dd>${c.contrato}</dd><dt>Veículo</dt><dd>${c.carro}</dd><dt>Etapa</dt><dd>${v.stage} (${v.stageDate})</dd><dt>Previsão dada</dt><dd>${t.told}</dd><dt>Avisos</dt><dd>${v.notices.length} enviados</dd><dt>Provisório</dt><dd>${c.provisorio}</dd></dl>
+ <div class="alc"><b>Alçadas disponíveis ao time</b> (decisão humana, o agente não oferece): upgrade do provisório · tanque cheio na entrega · desconto na 1ª mensalidade</div>
+ <div class="label">Conversa</div><div class="thread" id="thr">${th}</div>
+ ${v.human?`<form class="reply" id="hf"><input id="hm" placeholder="Responder como Ana (atendente)…"><button>Enviar</button></form><div class="row"><button class="btn" id="hEnd">Encerrar e devolver ao agente</button></div>`:`<div class="row"><button class="btn primary" id="hTake">Assumir atendimento</button></div>`}`;
+ const thr=$('#thr');thr.scrollTop=thr.scrollHeight;
+ if($('#hm')){$('#hm').value=keep;if(hadFocus)$('#hm').focus()}
+ if($('#hTake'))$('#hTake').onclick=()=>send('take');
+ if($('#hEnd'))$('#hEnd').onclick=()=>send('end');
+ if($('#hf'))$('#hf').onsubmit=e=>{e.preventDefault();const val=$('#hm').value.trim();if(!val)return;$('#hm').value='';send('reply',{text:val})};
+}
+})();
+</script>
+</body>
+</html>
